@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ChatMe</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c26;
+    --border: #2a2a3a;
+    --accent: #7c5cfc;
+    --accent2: #fc5c7d;
+    --accent-glow: rgba(124,92,252,0.3);
+    --text: #f0f0f8;
+    --text2: #8888a8;
+    --online: #00e676;
+    --danger: #ff4757;
+    --gold: #ffd700;
+    --radius: 16px;
+    --nav-h: 64px;
+  }
+  [data-theme="light"] {
+    --bg: #f4f4fb;
+    --surface: #ffffff;
+    --surface2: #eaeaf6;
+    --border: #d8d8ee;
+    --text: #1a1a2e;
+    --text2: #6666a0;
+    --accent-glow: rgba(124,92,252,0.15);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; overflow:hidden; }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); transition:background .3s,color .3s; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width:4px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+  /* PAGES */
+  .page { position:fixed; inset:0; display:none; flex-direction:column; overflow:hidden; }
+  .page.active { display:flex; }
+
+  /* ===== LOGIN ===== */
+  #page-login {
+    background: radial-gradient(ellipse at 30% 20%, rgba(124,92,252,.25) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(252,92,125,.2) 0%, transparent 60%),
+                var(--bg);
+    align-items:center; justify-content:center; padding:24px;
+  }
+  .login-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:28px;
+    padding:48px 40px; max-width:400px; width:100%; text-align:center;
+    box-shadow:0 24px 80px rgba(0,0,0,.4);
+  }
+  .logo-wrap { margin-bottom:32px; }
+  .logo-icon {
+    width:72px; height:72px; background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border-radius:22px; display:inline-flex; align-items:center; justify-content:center;
+    font-size:32px; margin-bottom:16px; box-shadow:0 8px 32px var(--accent-glow);
+  }
+  .logo-title { font-family:'Syne',sans-serif; font-size:32px; font-weight:800; letter-spacing:-1px; }
+  .logo-sub { color:var(--text2); font-size:14px; margin-top:6px; }
+  .btn-google {
+    display:flex; align-items:center; justify-content:center; gap:12px;
+    width:100%; padding:14px 24px; border-radius:14px;
+    background:var(--surface2); border:1px solid var(--border); color:var(--text);
+    font-family:'DM Sans',sans-serif; font-size:15px; font-weight:500; cursor:pointer;
+    transition:all .2s; margin-top:32px;
+  }
+  .btn-google:hover { border-color:var(--accent); background:rgba(124,92,252,.08); transform:translateY(-1px); }
+  .btn-google svg { width:20px; height:20px; flex-shrink:0; }
+  .footer-txt { color:var(--text2); font-size:12px; margin-top:24px; }
+
+  /* ===== ONBOARDING / REGISTER ===== */
+  #page-register { background:var(--bg); }
+  .reg-header { padding:20px 20px 0; display:flex; align-items:center; gap:12px; }
+  .reg-header h2 { font-family:'Syne',sans-serif; font-size:20px; font-weight:700; }
+  .reg-body { flex:1; overflow-y:auto; padding:24px 20px; }
+  .avatar-pick {
+    display:flex; flex-direction:column; align-items:center; margin-bottom:28px;
+  }
+  .avatar-circle {
+    width:100px; height:100px; border-radius:50%; border:3px dashed var(--border);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    overflow:hidden; background:var(--surface2); transition:border-color .2s;
+    position:relative;
+  }
+  .avatar-circle:hover { border-color:var(--accent); }
+  .avatar-circle img { width:100%; height:100%; object-fit:cover; }
+  .avatar-circle .overlay {
+    position:absolute; inset:0; background:rgba(124,92,252,.6);
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; transition:opacity .2s; font-size:24px;
+  }
+  .avatar-circle:hover .overlay { opacity:1; }
+  .avatar-label { margin-top:10px; font-size:13px; color:var(--text2); }
+  .form-group { margin-bottom:16px; }
+  .form-group label { display:block; font-size:13px; font-weight:500; color:var(--text2); margin-bottom:6px; }
+  .form-input {
+    width:100%; padding:13px 16px; background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; color:var(--text); font-family:'DM Sans',sans-serif; font-size:15px;
+    transition:border-color .2s; outline:none;
+  }
+  .form-input:focus { border-color:var(--accent); }
+  .form-input::placeholder { color:var(--text2); }
+  textarea.form-input { resize:none; height:80px; }
+  .gender-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .gender-btn {
+    padding:12px; border-radius:12px; border:1px solid var(--border);
+    background:var(--surface); color:var(--text2); cursor:pointer;
+    font-family:'DM Sans',sans-serif; font-size:14px; transition:all .2s; text-align:center;
+  }
+  .gender-btn.active { border-color:var(--accent); background:rgba(124,92,252,.1); color:var(--accent); }
+  .btn-primary {
+    width:100%; padding:15px; border-radius:14px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border:none; color:#fff; font-family:'Syne',sans-serif; font-size:16px; font-weight:700;
+    cursor:pointer; transition:all .2s; margin-top:8px;
+    box-shadow:0 4px 20px var(--accent-glow);
+  }
+  .btn-primary:hover { transform:translateY(-1px); box-shadow:0 8px 30px var(--accent-glow); }
+  .btn-primary:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+
+  /* ===== MAIN APP ===== */
+  #page-app { background:var(--bg); }
+  .app-content { flex:1; overflow:hidden; position:relative; }
+  .tab-pane { position:absolute; inset:0; overflow-y:auto; display:none; padding-bottom:var(--nav-h); }
+  .tab-pane.active { display:block; }
+
+  /* NAV */
+  .bottom-nav {
+    height:var(--nav-h); background:var(--surface); border-top:1px solid var(--border);
+    display:grid; grid-template-columns:repeat(4,1fr); flex-shrink:0;
+    position:relative; z-index:10;
+  }
+  .nav-btn {
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:4px; border:none; background:transparent; color:var(--text2); cursor:pointer;
+    font-family:'DM Sans',sans-serif; font-size:10px; font-weight:500; transition:color .2s;
+    position:relative;
+  }
+  .nav-btn.active { color:var(--accent); }
+  .nav-btn svg { width:22px; height:22px; }
+  .nav-dot {
+    position:absolute; top:10px; right:calc(50% - 16px);
+    width:8px; height:8px; background:var(--accent2); border-radius:50%;
+    border:2px solid var(--surface); display:none;
+  }
+  .nav-dot.show { display:block; }
+
+  /* ===== BERANDA ===== */
+  .feed-header { padding:20px 16px 12px; position:sticky; top:0; background:var(--bg); z-index:5; border-bottom:1px solid var(--border); }
+  .feed-header h2 { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; }
+  .post-composer {
+    margin:16px 16px 0; background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:14px;
+  }
+  .composer-row { display:flex; gap:12px; align-items:flex-start; }
+  .composer-avatar { width:38px; height:38px; border-radius:50%; object-fit:cover; flex-shrink:0; }
+  .composer-input {
+    flex:1; background:var(--surface2); border:none; border-radius:12px;
+    padding:10px 14px; color:var(--text); font-family:'DM Sans',sans-serif; font-size:14px;
+    resize:none; outline:none; height:80px;
+  }
+  .composer-input::placeholder { color:var(--text2); }
+  .composer-footer { display:flex; justify-content:flex-end; margin-top:10px; }
+  .btn-post {
+    padding:8px 20px; border-radius:10px; background:var(--accent);
+    border:none; color:#fff; font-family:'Syne',sans-serif; font-size:13px; font-weight:700;
+    cursor:pointer; transition:all .2s;
+  }
+  .btn-post:hover { background:var(--accent2); }
+  .feed-list { padding:12px 16px; display:flex; flex-direction:column; gap:12px; }
+  .post-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:16px; animation:fadeUp .3s ease;
+  }
+  .post-head { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .post-avatar { width:40px; height:40px; border-radius:50%; object-fit:cover; }
+  .post-meta { flex:1; }
+  .post-name { font-weight:600; font-size:14px; display:flex; align-items:center; gap:6px; }
+  .post-time { font-size:12px; color:var(--text2); margin-top:2px; }
+  .post-text { font-size:14px; line-height:1.6; color:var(--text); }
+  .badge-pro { font-size:9px; background:linear-gradient(135deg,var(--gold),#ff9800); color:#000; padding:2px 6px; border-radius:20px; font-weight:700; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ===== TEMUKAN ===== */
+  .find-header { padding:20px 16px 12px; position:sticky; top:0; background:var(--bg); z-index:5; border-bottom:1px solid var(--border); }
+  .find-header h2 { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; }
+  .online-indicator { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--online); margin-top:4px; }
+  .dot-online { width:8px; height:8px; background:var(--online); border-radius:50%; animation:pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .user-list { padding:12px 16px; display:flex; flex-direction:column; gap:10px; }
+  .user-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:14px; display:flex; align-items:center; gap:14px; animation:fadeUp .3s ease;
+  }
+  .user-avatar-wrap { position:relative; flex-shrink:0; }
+  .user-avatar { width:52px; height:52px; border-radius:50%; object-fit:cover; }
+  .online-badge {
+    position:absolute; bottom:2px; right:2px; width:12px; height:12px;
+    background:var(--online); border-radius:50%; border:2px solid var(--surface);
+  }
+  .user-info { flex:1; min-width:0; }
+  .user-name { font-weight:600; font-size:15px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .user-sub { font-size:12px; color:var(--text2); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .user-bio { font-size:13px; color:var(--text2); margin-top:4px; display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
+  .btn-msg {
+    padding:8px 14px; border-radius:10px; background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border:none; color:#fff; font-size:12px; font-weight:600; cursor:pointer; flex-shrink:0;
+    font-family:'DM Sans',sans-serif; transition:opacity .2s;
+  }
+  .btn-msg:hover { opacity:.85; }
+
+  /* ===== PESAN ===== */
+  .msg-header { padding:20px 16px 12px; position:sticky; top:0; background:var(--bg); z-index:5; border-bottom:1px solid var(--border); }
+  .msg-header h2 { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; }
+  .conversation-list { padding:12px 16px; display:flex; flex-direction:column; gap:8px; }
+  .convo-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:14px 16px; display:flex; align-items:center; gap:12px; cursor:pointer; transition:border-color .2s;
+  }
+  .convo-card:hover { border-color:var(--accent); }
+  .convo-avatar { width:48px; height:48px; border-radius:50%; object-fit:cover; flex-shrink:0; position:relative; }
+  .convo-info { flex:1; min-width:0; }
+  .convo-name { font-weight:600; font-size:14px; }
+  .convo-last { font-size:13px; color:var(--text2); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .convo-meta { display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex-shrink:0; }
+  .convo-time { font-size:11px; color:var(--text2); }
+  .unread-dot { width:10px; height:10px; background:var(--accent2); border-radius:50%; }
+
+  /* CHAT WINDOW */
+  #page-chat { background:var(--bg); z-index:20; }
+  .chat-header {
+    padding:14px 16px; background:var(--surface); border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:12px; flex-shrink:0;
+  }
+  .btn-back {
+    background:transparent; border:none; color:var(--text); cursor:pointer; padding:4px; line-height:0;
+  }
+  .chat-peer-avatar { width:36px; height:36px; border-radius:50%; object-fit:cover; }
+  .chat-peer-info { flex:1; }
+  .chat-peer-name { font-weight:600; font-size:15px; }
+  .chat-peer-status { font-size:12px; color:var(--online); }
+  .chat-messages { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; }
+  .msg-bubble-wrap { display:flex; }
+  .msg-bubble-wrap.mine { justify-content:flex-end; }
+  .msg-bubble {
+    max-width:75%; padding:10px 14px; border-radius:16px;
+    font-size:14px; line-height:1.5; word-break:break-word;
+  }
+  .msg-bubble.theirs { background:var(--surface); border:1px solid var(--border); border-bottom-left-radius:4px; }
+  .msg-bubble.mine { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; border-bottom-right-radius:4px; }
+  .msg-time { font-size:10px; color:var(--text2); margin-top:4px; text-align:right; }
+  .msg-time.theirs { text-align:left; }
+  .chat-input-bar {
+    padding:12px 16px; background:var(--surface); border-top:1px solid var(--border);
+    display:flex; gap:10px; align-items:center; flex-shrink:0;
+  }
+  .chat-input {
+    flex:1; padding:11px 16px; background:var(--surface2); border:1px solid var(--border);
+    border-radius:24px; color:var(--text); font-family:'DM Sans',sans-serif; font-size:14px; outline:none;
+  }
+  .chat-input::placeholder { color:var(--text2); }
+  .btn-send {
+    width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border:none; color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; transition:opacity .2s;
+  }
+  .btn-send:hover { opacity:.85; }
+
+  /* ===== PROFIL ===== */
+  .profil-body { padding:24px 16px; }
+  .profil-hero { display:flex; flex-direction:column; align-items:center; margin-bottom:28px; }
+  .profil-avatar { width:88px; height:88px; border-radius:50%; object-fit:cover; border:3px solid var(--accent); }
+  .profil-name { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; margin-top:12px; display:flex; align-items:center; gap:8px; }
+  .profil-sub { color:var(--text2); font-size:14px; margin-top:4px; }
+  .profil-bio { font-size:13px; color:var(--text2); margin-top:6px; text-align:center; }
+  .menu-section { margin-bottom:12px; }
+  .menu-section-title { font-size:12px; font-weight:600; color:var(--text2); text-transform:uppercase; letter-spacing:.8px; margin-bottom:8px; padding:0 4px; }
+  .menu-item {
+    display:flex; align-items:center; gap:14px; padding:14px 16px;
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    cursor:pointer; transition:border-color .2s; margin-bottom:6px;
+  }
+  .menu-item:hover { border-color:var(--accent); }
+  .menu-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+  .menu-label { flex:1; }
+  .menu-label-title { font-weight:500; font-size:15px; }
+  .menu-label-sub { font-size:12px; color:var(--text2); margin-top:2px; }
+  .menu-arrow { color:var(--text2); }
+  .toggle-switch {
+    width:44px; height:24px; background:var(--border); border-radius:12px;
+    position:relative; cursor:pointer; transition:background .2s; flex-shrink:0;
+  }
+  .toggle-switch.on { background:var(--accent); }
+  .toggle-knob {
+    position:absolute; top:3px; left:3px; width:18px; height:18px;
+    background:#fff; border-radius:50%; transition:left .2s;
+  }
+  .toggle-switch.on .toggle-knob { left:23px; }
+
+  /* MODALS */
+  .modal-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:50;
+    display:none; align-items:flex-end; justify-content:center;
+    backdrop-filter:blur(4px);
+  }
+  .modal-overlay.active { display:flex; }
+  .modal-sheet {
+    background:var(--surface); border-radius:24px 24px 0 0;
+    width:100%; max-width:480px; max-height:85vh; overflow-y:auto;
+    padding:28px 24px 40px; animation:slideUp .3s ease;
+  }
+  .modal-sheet.center-modal {
+    border-radius:20px; max-height:70vh; margin:auto; max-width:400px; width:calc(100% - 32px);
+  }
+  @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+  .modal-handle { width:40px; height:4px; background:var(--border); border-radius:2px; margin:0 auto 20px; }
+  .modal-title { font-family:'Syne',sans-serif; font-size:20px; font-weight:700; margin-bottom:16px; }
+  .modal-close { background:transparent; border:none; color:var(--text2); cursor:pointer; float:right; padding:4px; line-height:0; }
+
+  /* UPGRADE MODAL */
+  .upgrade-banner {
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border-radius:16px; padding:20px; margin-bottom:20px; text-align:center;
+  }
+  .upgrade-banner h3 { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; color:#fff; }
+  .upgrade-banner p { color:rgba(255,255,255,.8); font-size:13px; margin-top:6px; }
+  .feature-list { display:flex; flex-direction:column; gap:10px; margin-bottom:20px; }
+  .feature-item { display:flex; align-items:center; gap:10px; font-size:14px; }
+  .feature-item span { font-size:18px; }
+  .saweria-btn {
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; padding:14px; border-radius:14px;
+    background:#ff6b35; border:none; color:#fff; font-weight:700; font-size:15px;
+    cursor:pointer; text-decoration:none; font-family:'Syne',sans-serif; margin-bottom:12px;
+    transition:opacity .2s;
+  }
+  .saweria-btn:hover { opacity:.9; }
+
+  /* TOAST */
+  #toast {
+    position:fixed; bottom:80px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--surface2); border:1px solid var(--border); color:var(--text);
+    padding:12px 20px; border-radius:12px; font-size:14px; z-index:100;
+    opacity:0; transition:all .3s; white-space:nowrap; max-width:calc(100vw - 32px);
+    text-align:center; pointer-events:none;
+  }
+  #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* LOADING */
+  #loading-screen {
+    position:fixed; inset:0; background:var(--bg); z-index:200;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px;
+  }
+  .spinner {
+    width:48px; height:48px; border:3px solid var(--border);
+    border-top-color:var(--accent); border-radius:50%; animation:spin 1s linear infinite;
+  }
+  @keyframes spin { to{transform:rotate(360deg)} }
+  #loading-screen p { color:var(--text2); font-size:14px; }
+
+  /* LIMIT WARNING */
+  .limit-warn {
+    background:rgba(252,92,125,.1); border:1px solid rgba(252,92,125,.3);
+    border-radius:12px; padding:12px 14px; font-size:13px; color:var(--accent2); margin-bottom:12px;
+    display:none;
+  }
+  .limit-warn.show { display:block; }
+
+  /* Empty state */
+  .empty-state { text-align:center; padding:60px 20px; color:var(--text2); }
+  .empty-state .icon { font-size:48px; margin-bottom:16px; }
+  .empty-state p { font-size:15px; }
+
+  /* App footer */
+  .app-footer { text-align:center; font-size:12px; color:var(--text2); padding:12px; opacity:.6; }
+</style>
+</head>
+<body data-theme="dark">
+
+<!-- LOADING -->
+<div id="loading-screen">
+  <div style="font-size:48px">💬</div>
+  <div class="spinner"></div>
+  <p>Load bentar yah...</p>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- ===== LOGIN ===== -->
+<div class="page" id="page-login">
+  <div class="login-card">
+    <div class="logo-wrap">
+      <div class="logo-icon">💬</div>
+      <div class="logo-title">ChatMe</div>
+      <div class="logo-sub">Temukan orang gabut dan ngobrol gak jelas dengannya 🚀</div>
+    </div>
+    <button class="btn-google" onclick="loginGoogle()">
+      <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Daftar atau Masuk cepat dengan Google
+    </button>
+    <p class="footer-txt">ChatMe V.1.0 ©2024 Mocharetta Dev, LLC.</p>
+  </div>
+</div>
+
+<!-- ===== REGISTER ===== -->
+<div class="page" id="page-register">
+  <div class="reg-header">
+    <div style="font-size:28px">👋</div>
+    <div>
+      <h2>Lengkapi Profil Dulu</h2>
+      <p style="font-size:13px;color:var(--text2)">Biar orang gabut lain bisa menemukanmu</p>
+    </div>
+  </div>
+  <div class="reg-body">
+    <div class="avatar-pick">
+      <div class="avatar-circle" onclick="document.getElementById('regPhotoInput').click()">
+        <img id="regAvatarPreview" src="" alt="" style="display:none">
+        <div id="regAvatarPlaceholder" style="font-size:36px;color:var(--text2)">📷</div>
+        <div class="overlay">✏️</div>
+      </div>
+      <input type="file" id="regPhotoInput" accept="image/*" style="display:none" onchange="previewRegPhoto(event)">
+      <p class="avatar-label">Harus Upload Foto Untuk Bisa Lanjut,,, disini</p>
+    </div>
+    <div class="form-group">
+      <label>Namamu Siapa but?? *</label>
+      <input type="text" class="form-input" id="regName" placeholder="Nama kamu...">
+    </div>
+    <div class="form-group">
+      <label>Umurmu Berapa *</label>
+      <input type="number" class="form-input" id="regAge" placeholder="Umur kamu..." min="13" max="100">
+    </div>
+    <div class="form-group">
+      <label>Ini Bio: Ceritakan sedikit tentang Kegabutanmu</label>
+      <textarea class="form-input" id="regBio" placeholder="Ceritain dikit tentang kamu..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Gendermu Apa*</label>
+      <div class="gender-row">
+        <button class="gender-btn" onclick="selectGender('Pria',this)">👨 Pria</button>
+        <button class="gender-btn" onclick="selectGender('Wanita',this)">👩 Wanita</button>
+      </div>
+    </div>
+    <button class="btn-primary" id="regSubmitBtn" onclick="submitRegister()" disabled>Daftar & Gasss Mulai 🚀</button>
+    <div class="app-footer">ChatMe V.1.0 ©2024 Mocharetta Dev, LLC.</div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div class="page" id="page-app">
+  <div class="app-content">
+    <!-- BERANDA -->
+    <div class="tab-pane active" id="tab-beranda">
+      <div class="feed-header">
+        <h2>Beranda 🏠</h2>
+      </div>
+      <div class="post-composer">
+        <div class="composer-row">
+          <img class="composer-avatar" id="composerAvatar" src="" alt="">
+          <textarea class="composer-input" id="postText" placeholder="Kata kata gabut hari ini?"></textarea>
+        </div>
+        <div class="composer-footer">
+          <button class="btn-post" onclick="submitPost()">Posting ✈️</button>
+        </div>
+      </div>
+      <div class="feed-list" id="feedList">
+        <div class="empty-state"><div class="icon">📭</div><p>Belum ada postingan</p></div>
+      </div>
+      <div class="app-footer">ChatMe V.1.0 ©2024 Mocharetta Dev, LLC.</div>
+    </div>
+
+    <!-- TEMUKAN -->
+    <div class="tab-pane" id="tab-temukan">
+      <div class="find-header">
+        <h2>Temukan 🔍</h2>
+        <div class="online-indicator"><div class="dot-online"></div><span id="onlineCount">0 orang gabut online</span></div>
+      </div>
+      <div class="user-list" id="userList">
+        <div class="empty-state"><div class="icon">👥</div><p>Belum ada yang online</p></div>
+      </div>
+    </div>
+
+    <!-- PESAN -->
+    <div class="tab-pane" id="tab-pesan">
+      <div class="msg-header">
+        <h2>Pesan 💬</h2>
+      </div>
+      <div class="conversation-list" id="convoList">
+        <div class="empty-state"><div class="icon">💌</div><p>Belum ada percakapan romantis</p></div>
+      </div>
+    </div>
+
+    <!-- PROFIL -->
+    <div class="tab-pane" id="tab-profil">
+      <div class="profil-body">
+        <div class="profil-hero">
+          <img class="profil-avatar" id="profilAvatar" src="" alt="">
+          <div class="profil-name">
+            <span id="profilName">-</span>
+            <span class="badge-pro" id="profilBadge" style="display:none">⭐ PRO</span>
+          </div>
+          <div class="profil-sub" id="profilSub">-</div>
+          <div class="profil-bio" id="profilBio">-</div>
+        </div>
+
+        <div class="menu-section">
+          <div class="menu-section-title">Akun</div>
+          <div class="menu-item" onclick="openModal('modal-upgrade')">
+            <div class="menu-icon" style="background:linear-gradient(135deg,#ffd700,#ff9800)">⭐</div>
+            <div class="menu-label">
+              <div class="menu-label-title">Upgrade Pro</div>
+              <div class="menu-label-sub">Pesan tak terbatas & badge eksklusif</div>
+            </div>
+            <div class="menu-arrow">›</div>
+          </div>
+          <div class="menu-item" onclick="openModal('modal-editprofil')">
+            <div class="menu-icon" style="background:rgba(124,92,252,.2)">✏️</div>
+            <div class="menu-label">
+              <div class="menu-label-title">Edit Profil</div>
+              <div class="menu-label-sub">Ubah foto, nama, bio</div>
+            </div>
+            <div class="menu-arrow">›</div>
+          </div>
+        </div>
+
+        <div class="menu-section">
+          <div class="menu-section-title">Preferensi</div>
+          <div class="menu-item" onclick="toggleTheme()">
+            <div class="menu-icon" style="background:rgba(255,200,0,.15)">🌙</div>
+            <div class="menu-label">
+              <div class="menu-label-title">Mode Gelap</div>
+              <div class="menu-label-sub">Ganti tampilan terang/gelap</div>
+            </div>
+            <div class="toggle-switch on" id="themeToggle"><div class="toggle-knob"></div></div>
+          </div>
+        </div>
+
+        <div class="menu-section">
+          <div class="menu-section-title">Informasi</div>
+          <div class="menu-item" onclick="openModal('modal-perhatian')">
+            <div class="menu-icon" style="background:rgba(255,71,87,.15)">⚠️</div>
+            <div class="menu-label"><div class="menu-label-title">Perhatian Penting</div></div>
+            <div class="menu-arrow">›</div>
+          </div>
+          <div class="menu-item" onclick="openModal('modal-tentang')">
+            <div class="menu-icon" style="background:rgba(0,230,118,.15)">ℹ️</div>
+            <div class="menu-label"><div class="menu-label-title">Tentang Aplikasi</div></div>
+            <div class="menu-arrow">›</div>
+          </div>
+          <div class="menu-item" onclick="openModal('modal-laporan')">
+            <div class="menu-icon" style="background:rgba(252,92,125,.15)">📋</div>
+            <div class="menu-label"><div class="menu-label-title">Laporkan</div></div>
+            <div class="menu-arrow">›</div>
+          </div>
+        </div>
+
+        <div class="menu-section">
+          <div class="menu-section-title">Akun</div>
+          <div class="menu-item" onclick="openModal('modal-akun')">
+            <div class="menu-icon" style="background:rgba(124,92,252,.15)">🔐</div>
+            <div class="menu-label"><div class="menu-label-title">Kelola Akun</div></div>
+            <div class="menu-arrow">›</div>
+          </div>
+        </div>
+        <div class="app-footer">ChatMe V.1.0 ©2024 Mocharetta Dev, LLC.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('beranda',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Beranda
+    </button>
+    <button class="nav-btn" onclick="switchTab('temukan',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Temukan
+    </button>
+    <button class="nav-btn" onclick="switchTab('pesan',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      Pesan
+      <div class="nav-dot" id="msgDot"></div>
+    </button>
+    <button class="nav-btn" onclick="switchTab('profil',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profil
+    </button>
+  </nav>
+</div>
+
+<!-- ===== CHAT PAGE ===== -->
+<div class="page" id="page-chat">
+  <div class="chat-header">
+    <button class="btn-back" onclick="closeChatPage()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <img class="chat-peer-avatar" id="chatPeerAvatar" src="" alt="">
+    <div class="chat-peer-info">
+      <div class="chat-peer-name" id="chatPeerName">-</div>
+      <div class="chat-peer-status" id="chatPeerStatus">Online</div>
+    </div>
+  </div>
+  <div class="chat-messages" id="chatMessages"></div>
+  <div class="limit-warn" id="chatLimitWarn">
+    ⚠️ Kamu sudah mencapai batas 5 pesan. <strong>Upgrade Pro</strong> untuk pesan tak terbatas!
+  </div>
+  <div class="chat-input-bar">
+    <input class="chat-input" id="chatInput" placeholder="Tulis pesan..." onkeydown="if(event.key==='Enter')sendMessage()">
+    <button class="btn-send" onclick="sendMessage()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- MODAL: Quick Message from Temukan -->
+<div class="modal-overlay" id="modal-quickmsg" onclick="if(event.target===this)closeModal('modal-quickmsg')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div class="modal-title" style="margin:0">Kirim Pesan</div>
+      <button class="modal-close" onclick="closeModal('modal-quickmsg')">✕</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+      <img id="qmAvatar" style="width:46px;height:46px;border-radius:50%;object-fit:cover" src="" alt="">
+      <div>
+        <div id="qmName" style="font-weight:600"></div>
+        <div style="font-size:12px;color:var(--text2)">Online sekarang 🟢</div>
+      </div>
+    </div>
+    <div class="limit-warn" id="quickMsgLimit">⚠️ Batas 5 pesan. Upgrade Pro untuk tak terbatas!</div>
+    <textarea class="form-input" id="qmText" placeholder="Tulis pesanmu..." style="height:90px;margin-bottom:12px"></textarea>
+    <button class="btn-primary" onclick="sendQuickMsg()">Kirim Pesan 📤</button>
+  </div>
+</div>
+
+<!-- MODAL: Upgrade Pro -->
+<div class="modal-overlay" id="modal-upgrade" onclick="if(event.target===this)closeModal('modal-upgrade')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="upgrade-banner">
+      <div style="font-size:36px">⭐</div>
+      <h3>ChatMe Pro</h3>
+      <p>Nikmati semua fitur tanpa batas!</p>
+    </div>
+    <div class="feature-list">
+      <div class="feature-item"><span>💬</span> Kirim pesan tak terbatas</div>
+      <div class="feature-item"><span>⭐</span> Badge Pro eksklusif</div>
+      <div class="feature-item"><span>🔝</span> Masuk daftar unggulan</div>
+      <div class="feature-item"><span>🚀</span> Prioritas ditampilkan di Temukan</div>
+    </div>
+    <a href="https://saweria.co/mocharetta" target="_blank" class="saweria-btn" id="saweriaLink" onclick="saweriaClicked()">
+      ☕ Dukung di Saweria (Bayar)
+    </a>
+    <div class="form-group">
+      <label>konfirmasi Email Anda Disini *</label>
+      <input type="email" class="form-input" id="upgradeEmail" placeholder="inicontohemailkamu@gmail.com">
+    </div>
+    <button class="btn-primary" id="upgradeSubmitBtn" onclick="submitUpgrade()" disabled>Kirim & Verifikasi</button>
+    <p style="font-size:12px;color:var(--text2);text-align:center;margin-top:12px">*Konfirmasi approve ini menggunakan system AI</p>
+  </div>
+</div>
+
+<!-- MODAL: Edit Profil -->
+<div class="modal-overlay" id="modal-editprofil" onclick="if(event.target===this)closeModal('modal-editprofil')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div class="modal-title" style="margin:0">Edit Profil</div>
+      <button class="modal-close" onclick="closeModal('modal-editprofil')">✕</button>
+    </div>
+    <div class="avatar-pick" style="margin-bottom:20px">
+      <div class="avatar-circle" onclick="document.getElementById('editPhotoInput').click()" style="width:80px;height:80px">
+        <img id="editAvatarPreview" src="" alt="" style="width:100%;height:100%;object-fit:cover">
+        <div class="overlay">✏️</div>
+      </div>
+      <input type="file" id="editPhotoInput" accept="image/*" style="display:none" onchange="previewEditPhoto(event)">
+      <p class="avatar-label">Tap ganti foto</p>
+    </div>
+    <div class="form-group"><label>Nama</label><input type="text" class="form-input" id="editName" placeholder="Nama..."></div>
+    <div class="form-group"><label>Umur</label><input type="number" class="form-input" id="editAge" placeholder="Umur..."></div>
+    <div class="form-group"><label>Bio</label><textarea class="form-input" id="editBio" placeholder="Bio..."></textarea></div>
+    <div class="form-group">
+      <label>Gender</label>
+      <div class="gender-row">
+        <button class="gender-btn" id="editGenderPria" onclick="selectEditGender('Pria',this)">👨 Pria</button>
+        <button class="gender-btn" id="editGenderWanita" onclick="selectEditGender('Wanita',this)">👩 Wanita</button>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="saveEditProfile()">Simpan Perubahan 💾</button>
+  </div>
+</div>
+
+<!-- MODAL: Perhatian -->
+<div class="modal-overlay" id="modal-perhatian" onclick="if(event.target===this)closeModal('modal-perhatian')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('modal-perhatian')">✕</button>
+    <div class="modal-title">⚠️ Perhatian Penting</div>
+    <div style="font-size:14px;line-height:1.8;color:var(--text2)">
+      <p style="margin-bottom:12px">🔒 <strong style="color:var(--text)">Jaga Privasi Kamu!</strong></p>
+      <p style="margin-bottom:10px">• Jangan bagikan informasi pribadi seperti alamat rumah, nomor telepon, atau data keuangan kepada orang asing.</p>
+      <p style="margin-bottom:10px">• Berhati-hatilah dengan orang yang baru kamu kenal di aplikasi ini.</p>
+      <p style="margin-bottom:10px">• Jangan mudah percaya pada orang yang meminta foto pribadi atau informasi sensitif.</p>
+      <p style="margin-bottom:10px">• Laporkan pengguna yang mencurigakan melalui menu Laporkan.</p>
+      <p style="margin-bottom:10px">• ChatMe tidak bertanggung jawab atas kerugian akibat pertemanan online yang tidak bertanggung jawab.</p>
+      <p>• Gunakan aplikasi ini dengan bijak dan tetap waspada. Keamananmu adalah prioritas utama! 🛡️</p>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Tentang -->
+<div class="modal-overlay" id="modal-tentang" onclick="if(event.target===this)closeModal('modal-tentang')">
+  <div class="modal-sheet center-modal">
+    <div class="modal-handle"></div>
+    <div style="text-align:center">
+      <div style="font-size:56px;margin-bottom:12px">💬</div>
+      <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;margin-bottom:4px">ChatMe</div>
+      <div style="color:var(--text2);font-size:13px;margin-bottom:20px">Version 1.0</div>
+      <div style="background:var(--surface2);border-radius:14px;padding:16px;margin-bottom:16px;font-size:13px;line-height:1.7;color:var(--text2)">
+        ChatMe adalah platform sosial real-time yang menghubungkan orang-orang dari seluruh Indonesia. Temukan teman baru, bagikan momen, dan ngobrol kapan saja!
+      </div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:4px">Dikembangkan oleh</div>
+      <div style="font-size:16px;font-family:'Syne',sans-serif;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent">Mocharetta Dev, LLC.</div>
+      <div style="color:var(--text2);font-size:12px;margin-top:8px">©2024 All Rights Reserved</div>
+    </div>
+    <button class="btn-primary" style="margin-top:20px" onclick="closeModal('modal-tentang')">Tutup</button>
+  </div>
+</div>
+
+<!-- MODAL: Laporan -->
+<div class="modal-overlay" id="modal-laporan" onclick="if(event.target===this)closeModal('modal-laporan')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div class="modal-title" style="margin:0">📋 Laporkan</div>
+      <button class="modal-close" onclick="closeModal('modal-laporan')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Jenis Laporan</label>
+      <select class="form-input" id="laporType">
+        <option value="">Pilih kategori...</option>
+        <option>Pengguna mencurigakan</option>
+        <option>Konten tidak pantas</option>
+        <option>Bug/Error aplikasi</option>
+        <option>Saran & Masukan</option>
+        <option>Lainnya</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Detail Laporan</label>
+      <textarea class="form-input" id="laporText" placeholder="Ceritakan detail laporanmu..." style="height:100px"></textarea>
+    </div>
+    <button class="btn-primary" onclick="submitLaporan()">Kirim Laporan 📤</button>
+  </div>
+</div>
+
+<!-- MODAL: Akun -->
+<div class="modal-overlay" id="modal-akun" onclick="if(event.target===this)closeModal('modal-akun')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🔐 Kelola Akun</div>
+    <div style="background:var(--surface2);border-radius:14px;padding:16px;margin-bottom:16px">
+      <div style="font-size:12px;color:var(--text2);margin-bottom:4px">Akun Email Tertaut</div>
+      <div style="font-weight:600" id="akunEmail">-</div>
+      <div style="font-size:12px;color:var(--text2);margin-top:4px" id="akunUid">UID: -</div>
+    </div>
+    <button class="btn-primary" style="background:linear-gradient(135deg,#ff4757,#ff6b81);box-shadow:0 4px 20px rgba(255,71,87,.3);margin-bottom:10px" onclick="confirmDeleteAccount()">
+      🗑️ Hapus Akun
+    </button>
+    <button class="btn-primary" style="background:var(--surface2);color:var(--text);box-shadow:none;border:1px solid var(--border)" onclick="logoutUser()">
+      🚪 Keluar
+    </button>
+  </div>
+</div>
+
+<script type="module">
+// ===== FIREBASE =====
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, deleteUser, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getDatabase, ref, set, get, push, onValue, onChildAdded, remove, update, serverTimestamp, onDisconnect, query, orderByChild, limitToLast, startAt } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBVrPa8HaWOSLeZM0m9eO0ZkO5UlVTcb2s",
+  authDomain: "mocharettadev-313db.firebaseapp.com",
+  databaseURL: "https://mocharettadev-313db-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "mocharettadev-313db",
+  storageBucket: "mocharettadev-313db.firebasestorage.app",
+  messagingSenderId: "338398624429",
+  appId: "1:338398624429:web:945ac927b840269f976424",
+  measurementId: "G-J1Z9JE6KH6"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+const provider = new GoogleAuthProvider();
+
+// ===== STATE =====
+let currentUser = null;
+let currentProfile = null;
+let currentChatPeer = null;
+let selectedGender = '';
+let editGender = '';
+let editPhotoBase64 = '';
+let regPhotoBase64 = '';
+let saweriaWasClicked = false;
+let onlineListeners = [];
+let feedListeners = [];
+let msgListeners = [];
+
+// ===== UTILS =====
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function toast(msg, duration=3000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+function openModal(id) {
+  document.getElementById(id).classList.add('active');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+window.closeModal = closeModal;
+window.openModal = openModal;
+
+function timeAgo(ts) {
+  const diff = Date.now() - ts;
+  const m = Math.floor(diff/60000);
+  if (m < 1) return 'Baru saja';
+  if (m < 60) return m + ' menit lalu';
+  const h = Math.floor(m/60);
+  if (h < 24) return h + ' jam lalu';
+  return Math.floor(h/24) + ' hari lalu';
+}
+
+function fmtTime(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');
+}
+
+// Compress image to base64
+function compressImage(file, maxW=300, quality=0.6) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let w = img.width, h = img.height;
+        if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ===== AUTH =====
+window.loginGoogle = async function() {
+  try {
+    const result = await signInWithPopup(auth, provider);
+    // onAuthStateChanged handles navigation
+  } catch(e) {
+    toast('❌ Login gagal: ' + e.message);
+  }
+};
+
+onAuthStateChanged(auth, async (user) => {
+  document.getElementById('loading-screen').style.display = 'none';
+  if (!user) { showPage('page-login'); return; }
+  currentUser = user;
+  // Check profile
+  const snap = await get(ref(db, 'users/' + user.uid));
+  if (!snap.exists()) {
+    showPage('page-register');
+    checkRegForm();
+  } else {
+    currentProfile = snap.val();
+    initApp();
+  }
+});
+
+// ===== REGISTER =====
+window.previewRegPhoto = async function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  regPhotoBase64 = await compressImage(file);
+  const img = document.getElementById('regAvatarPreview');
+  img.src = regPhotoBase64;
+  img.style.display = 'block';
+  document.getElementById('regAvatarPlaceholder').style.display = 'none';
+  checkRegForm();
+};
+
+window.selectGender = function(g, btn) {
+  selectedGender = g;
+  document.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  checkRegForm();
+};
+
+function checkRegForm() {
+  const name = document.getElementById('regName').value.trim();
+  const age = document.getElementById('regAge').value.trim();
+  const ok = name && age && selectedGender && regPhotoBase64;
+  document.getElementById('regSubmitBtn').disabled = !ok;
+}
+document.getElementById('regName').addEventListener('input', checkRegForm);
+document.getElementById('regAge').addEventListener('input', checkRegForm);
+
+window.submitRegister = async function() {
+  const name = document.getElementById('regName').value.trim();
+  const age = parseInt(document.getElementById('regAge').value);
+  const bio = document.getElementById('regBio').value.trim();
+  if (!name || !age || !selectedGender || !regPhotoBase64) { toast('❌ Lengkapi semua data wajib'); return; }
+  const btn = document.getElementById('regSubmitBtn');
+  btn.disabled = true; btn.textContent = 'Menyimpan...';
+  try {
+    const profile = {
+      name, age, bio, gender: selectedGender,
+      photo: regPhotoBase64,
+      email: currentUser.email,
+      uid: currentUser.uid,
+      isPro: false,
+      msgCount: 0,
+      createdAt: Date.now()
+    };
+    await set(ref(db, 'users/' + currentUser.uid), profile);
+    currentProfile = profile;
+    localStorage.setItem('chatme_profile', JSON.stringify(profile));
+    initApp();
+  } catch(e) {
+    toast('❌ Gagal menyimpan: ' + e.message);
+    btn.disabled = false; btn.textContent = 'Daftar & Mulai 🚀';
+  }
+};
+
+// ===== INIT APP =====
+function initApp() {
+  showPage('page-app');
+  updateProfileUI();
+  setOnlineStatus();
+  listenFeed();
+  listenMessages();
+  listenOnlineUsers();
+  // Load dark/light pref
+  const theme = localStorage.getItem('chatme_theme') || 'dark';
+  applyTheme(theme);
+}
+
+function updateProfileUI() {
+  if (!currentProfile) return;
+  const p = currentProfile;
+  document.getElementById('profilAvatar').src = p.photo || '';
+  document.getElementById('profilName').textContent = p.name || '';
+  document.getElementById('profilSub').textContent = (p.age ? p.age + ' tahun' : '') + (p.gender ? ' · ' + p.gender : '');
+  document.getElementById('profilBio').textContent = p.bio || '';
+  document.getElementById('profilBadge').style.display = p.isPro ? 'inline-flex' : 'none';
+  document.getElementById('composerAvatar').src = p.photo || '';
+  document.getElementById('akunEmail').textContent = p.email || currentUser?.email || '-';
+  document.getElementById('akunUid').textContent = 'UID: ' + (currentUser?.uid || '-');
+  // Edit profil defaults
+  document.getElementById('editAvatarPreview').src = p.photo || '';
+  document.getElementById('editName').value = p.name || '';
+  document.getElementById('editAge').value = p.age || '';
+  document.getElementById('editBio').value = p.bio || '';
+  editGender = p.gender || '';
+  editPhotoBase64 = p.photo || '';
+  if (p.gender === 'Pria') document.getElementById('editGenderPria').classList.add('active');
+  if (p.gender === 'Wanita') document.getElementById('editGenderWanita').classList.add('active');
+}
+
+// ===== ONLINE STATUS =====
+function setOnlineStatus() {
+  if (!currentUser || !currentProfile) return;
+  const uid = currentUser.uid;
+  const presenceRef = ref(db, 'presence/' + uid);
+  const connRef = ref(db, '.info/connected');
+  onValue(connRef, (snap) => {
+    if (snap.val()) {
+      set(presenceRef, {
+        uid, online: true, name: currentProfile.name,
+        photo: currentProfile.photo, age: currentProfile.age,
+        bio: currentProfile.bio, gender: currentProfile.gender,
+        isPro: currentProfile.isPro || false,
+        lastSeen: Date.now()
+      });
+      onDisconnect(presenceRef).set({ uid, online: false, lastSeen: Date.now() });
+    }
+  });
+}
+
+// ===== TEMUKAN / ONLINE USERS =====
+function listenOnlineUsers() {
+  const presRef = ref(db, 'presence');
+  onValue(presRef, (snap) => {
+    const list = document.getElementById('userList');
+    const data = snap.val() || {};
+    const users = Object.values(data).filter(u => u.online && u.uid !== currentUser?.uid);
+    document.getElementById('onlineCount').textContent = users.length + ' orang online';
+    if (!users.length) {
+      list.innerHTML = '<div class="empty-state"><div class="icon">👥</div><p>Belum ada yang online</p></div>';
+      return;
+    }
+    list.innerHTML = '';
+    // Sort pro first
+    users.sort((a,b) => (b.isPro?1:0) - (a.isPro?1:0));
+    users.forEach(u => {
+      const card = document.createElement('div');
+      card.className = 'user-card';
+      card.innerHTML = `
+        <div class="user-avatar-wrap">
+          <img class="user-avatar" src="${u.photo||''}" alt="">
+          <div class="online-badge"></div>
+        </div>
+        <div class="user-info">
+          <div class="user-name">${escHtml(u.name||'')} ${u.isPro?'<span class="badge-pro">⭐ PRO</span>':''}</div>
+          <div class="user-sub">${u.age||''}${u.age&&u.gender?' · ':''}${u.gender||''}</div>
+          <div class="user-bio">${escHtml(u.bio||'')}</div>
+        </div>
+        <button class="btn-msg" onclick="openQuickMsg('${u.uid}','${escAttr(u.name)}','${escAttr(u.photo||'')}')">Pesan</button>
+      `;
+      list.appendChild(card);
+    });
+  });
+}
+
+// ===== FEED / BERANDA =====
+function listenFeed() {
+  const feedRef = query(ref(db, 'posts'), orderByChild('timestamp'), limitToLast(50));
+  const list = document.getElementById('feedList');
+  list.innerHTML = '';
+  onChildAdded(feedRef, (snap) => {
+    const post = snap.val();
+    if (!post) return;
+    const cutoff = Date.now() - 24*60*60*1000;
+    if (post.timestamp < cutoff) return;
+    const card = document.createElement('div');
+    card.className = 'post-card';
+    card.innerHTML = `
+      <div class="post-head">
+        <img class="post-avatar" src="${post.photo||''}" alt="">
+        <div class="post-meta">
+          <div class="post-name">${escHtml(post.name||'')} ${post.isPro?'<span class="badge-pro">⭐ PRO</span>':''}</div>
+          <div class="post-time">${timeAgo(post.timestamp)}</div>
+        </div>
+      </div>
+      <div class="post-text">${escHtml(post.text||'')}</div>
+    `;
+    // Insert newest first
+    list.insertBefore(card, list.firstChild);
+    // Remove empty state
+    const empty = list.querySelector('.empty-state');
+    if (empty) empty.remove();
+  });
+}
+
+window.submitPost = async function() {
+  const text = document.getElementById('postText').value.trim();
+  if (!text) { toast('Tulis sesuatu dulu 😅'); return; }
+  if (!currentProfile) return;
+  try {
+    await push(ref(db, 'posts'), {
+      uid: currentUser.uid,
+      name: currentProfile.name,
+      photo: currentProfile.photo,
+      isPro: currentProfile.isPro || false,
+      text,
+      timestamp: Date.now()
+    });
+    document.getElementById('postText').value = '';
+    toast('✅ Postingan berhasil!');
+  } catch(e) {
+    toast('❌ Gagal posting: ' + e.message);
+  }
+};
+
+// ===== MESSAGES =====
+function listenMessages() {
+  if (!currentUser) return;
+  const inboxRef = ref(db, 'messages/' + currentUser.uid);
+  onValue(inboxRef, (snap) => {
+    const data = snap.val() || {};
+    const convos = [];
+    const cutoff = Date.now() - 24*60*60*1000;
+    Object.keys(data).forEach(peerUid => {
+      const msgs = Object.values(data[peerUid]).filter(m => m.timestamp > cutoff);
+      if (!msgs.length) return;
+      msgs.sort((a,b) => b.timestamp - a.timestamp);
+      const last = msgs[0];
+      const hasUnread = msgs.some(m => !m.read && m.fromUid !== currentUser.uid);
+      // Ambil nama & foto peer dari pesan yang dikirim OLEH peer (fromUid===peerUid)
+      // agar nama yang tampil di list percakapan adalah nama lawan bicara, bukan nama diri sendiri
+      const msgFromPeer = msgs.find(m => m.fromUid === peerUid);
+      const resolvedPeerName = msgFromPeer ? msgFromPeer.peerName : last.peerName;
+      const resolvedPeerPhoto = msgFromPeer ? msgFromPeer.peerPhoto : last.peerPhoto;
+      convos.push({ peerUid, last, hasUnread, peerName: resolvedPeerName, peerPhoto: resolvedPeerPhoto });
+    });
+    convos.sort((a,b) => b.last.timestamp - a.last.timestamp);
+    const list = document.getElementById('convoList');
+    const dot = document.getElementById('msgDot');
+    const anyUnread = convos.some(c => c.hasUnread);
+    dot.classList.toggle('show', anyUnread);
+    if (!convos.length) {
+      list.innerHTML = '<div class="empty-state"><div class="icon">💌</div><p>Belum ada percakapan romantis</p></div>';
+      return;
+    }
+    list.innerHTML = '';
+    convos.forEach(c => {
+      const card = document.createElement('div');
+      card.className = 'convo-card';
+      card.onclick = () => openChat(c.peerUid, c.peerName, c.peerPhoto);
+      card.innerHTML = `
+        <img class="convo-avatar" src="${c.peerPhoto||''}" alt="">
+        <div class="convo-info">
+          <div class="convo-name">${escHtml(c.peerName||'')}</div>
+          <div class="convo-last">${escHtml(c.last.text||'')}</div>
+        </div>
+        <div class="convo-meta">
+          <div class="convo-time">${fmtTime(c.last.timestamp)}</div>
+          ${c.hasUnread ? '<div class="unread-dot"></div>' : ''}
+        </div>
+      `;
+      list.appendChild(card);
+    });
+  });
+}
+
+// ===== CHAT =====
+window.openQuickMsg = function(peerUid, peerName, peerPhoto) {
+  currentChatPeer = { uid: peerUid, name: peerName, photo: peerPhoto };
+  document.getElementById('qmAvatar').src = peerPhoto;
+  document.getElementById('qmName').textContent = peerName;
+  document.getElementById('qmText').value = '';
+  const isPro = currentProfile?.isPro;
+  const count = currentProfile?.msgCount || 0;
+  const limitReached = !isPro && count >= 5;
+  document.getElementById('quickMsgLimit').classList.toggle('show', limitReached);
+  openModal('modal-quickmsg');
+};
+
+window.sendQuickMsg = async function() {
+  const text = document.getElementById('qmText').value.trim();
+  if (!text || !currentChatPeer) return;
+  const isPro = currentProfile?.isPro;
+  const count = currentProfile?.msgCount || 0;
+  if (!isPro && count >= 5) { toast('⚠️ Batas 5 pesan. Upgrade Pro!'); return; }
+  await doSendMessage(currentChatPeer.uid, currentChatPeer.name, currentChatPeer.photo, text);
+  closeModal('modal-quickmsg');
+  toast('✅ Pesan terkirim!');
+  // Open chat
+  openChat(currentChatPeer.uid, currentChatPeer.name, currentChatPeer.photo);
+};
+
+function openChat(peerUid, peerName, peerPhoto) {
+  currentChatPeer = { uid: peerUid, name: peerName, photo: peerPhoto };
+  document.getElementById('chatPeerAvatar').src = peerPhoto || '';
+  document.getElementById('chatPeerName').textContent = peerName || '';
+  document.getElementById('chatPeerStatus').textContent = 'Online';
+  document.getElementById('chatMessages').innerHTML = '';
+  showPage('page-chat');
+  listenChat(peerUid);
+  // Check limit
+  checkChatLimit();
+  // Mark as read
+  markRead(peerUid);
+}
+window.openChat = openChat;
+
+function checkChatLimit() {
+  const isPro = currentProfile?.isPro;
+  const count = currentProfile?.msgCount || 0;
+  const limitReached = !isPro && count >= 5;
+  document.getElementById('chatLimitWarn').classList.toggle('show', limitReached);
+  document.getElementById('chatInput').disabled = limitReached;
+}
+
+function listenChat(peerUid) {
+  // Clear previous
+  const msgDiv = document.getElementById('chatMessages');
+  // Remove old listeners by re-subscribing
+  const chatRef = ref(db, 'messages/' + currentUser.uid + '/' + peerUid);
+  const cutoff = Date.now() - 24*60*60*1000;
+  onValue(chatRef, (snap) => {
+    const data = snap.val() || {};
+    const msgs = Object.values(data).filter(m => m.timestamp > cutoff);
+    msgs.sort((a,b) => a.timestamp - b.timestamp);
+    msgDiv.innerHTML = '';
+    msgs.forEach(m => appendBubble(m));
+    msgDiv.scrollTop = msgDiv.scrollHeight;
+  });
+}
+
+function appendBubble(m) {
+  const isMine = m.fromUid === currentUser.uid;
+  const div = document.createElement('div');
+  div.className = 'msg-bubble-wrap' + (isMine ? ' mine' : '');
+  div.innerHTML = `
+    <div>
+      <div class="msg-bubble ${isMine?'mine':'theirs'}">${escHtml(m.text||'')}</div>
+      <div class="msg-time ${isMine?'':'theirs'}">${fmtTime(m.timestamp)}</div>
+    </div>
+  `;
+  document.getElementById('chatMessages').appendChild(div);
+}
+
+window.sendMessage = async function() {
+  const text = document.getElementById('chatInput').value.trim();
+  if (!text || !currentChatPeer) return;
+  const isPro = currentProfile?.isPro;
+  const count = currentProfile?.msgCount || 0;
+  if (!isPro && count >= 5) { toast('⚠️ Batas 5 pesan. Upgrade Pro!'); return; }
+  document.getElementById('chatInput').value = '';
+  await doSendMessage(currentChatPeer.uid, currentChatPeer.name, currentChatPeer.photo, text);
+  checkChatLimit();
+};
+
+async function doSendMessage(peerUid, peerName, peerPhoto, text) {
+  const ts = Date.now();
+  const myUid = currentUser.uid;
+  const msgKey = 'msg_' + ts + '_' + Math.random().toString(36).substr(2,6);
+
+  // Folder PENGIRIM (myUid): peerName = nama PENERIMA (peer), biar di list pesan tampil nama peer
+  const myCopyMsg = {
+    fromUid: myUid,
+    toUid: peerUid,
+    text,
+    timestamp: ts,
+    read: true, // sudah dibaca karena kita yang kirim
+    peerName: peerName,       // nama peer/penerima
+    peerPhoto: peerPhoto      // foto peer/penerima
+  };
+
+  // Folder PENERIMA (peerUid): peerName = nama PENGIRIM (kita), biar di list pesan tampil nama kita
+  const peerCopyMsg = {
+    fromUid: myUid,
+    toUid: peerUid,
+    text,
+    timestamp: ts,
+    read: false,
+    peerName: currentProfile.name,   // nama kita (pengirim)
+    peerPhoto: currentProfile.photo  // foto kita (pengirim)
+  };
+
+  const updates = {};
+  updates[`messages/${myUid}/${peerUid}/${msgKey}`] = myCopyMsg;
+  updates[`messages/${peerUid}/${myUid}/${msgKey}`] = peerCopyMsg;
+  await update(ref(db), updates);
+  // Increment msg count
+  const newCount = (currentProfile.msgCount || 0) + 1;
+  currentProfile.msgCount = newCount;
+  await update(ref(db, 'users/' + myUid), { msgCount: newCount });
+}
+
+async function markRead(peerUid) {
+  const chatRef = ref(db, 'messages/' + currentUser.uid + '/' + peerUid);
+  const snap = await get(chatRef);
+  if (!snap.exists()) return;
+  const updates = {};
+  snap.forEach(child => {
+    if (!child.val().read && child.val().fromUid !== currentUser.uid) {
+      updates[`messages/${currentUser.uid}/${peerUid}/${child.key}/read`] = true;
+    }
+  });
+  if (Object.keys(updates).length) await update(ref(db), updates);
+}
+
+window.closeChatPage = function() {
+  showPage('page-app');
+};
+
+// ===== PROFIL ACTIONS =====
+window.switchTab = function(tab, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (tab === 'pesan') document.getElementById('msgDot').classList.remove('show');
+};
+
+window.toggleTheme = function() {
+  const isDark = document.body.getAttribute('data-theme') === 'dark';
+  applyTheme(isDark ? 'light' : 'dark');
+};
+
+function applyTheme(theme) {
+  document.body.setAttribute('data-theme', theme);
+  localStorage.setItem('chatme_theme', theme);
+  const toggle = document.getElementById('themeToggle');
+  toggle.classList.toggle('on', theme === 'dark');
+}
+
+// ===== EDIT PROFILE =====
+window.previewEditPhoto = async function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  editPhotoBase64 = await compressImage(file, 300, 0.6);
+  document.getElementById('editAvatarPreview').src = editPhotoBase64;
+};
+
+window.selectEditGender = function(g, btn) {
+  editGender = g;
+  document.getElementById('editGenderPria').classList.remove('active');
+  document.getElementById('editGenderWanita').classList.remove('active');
+  btn.classList.add('active');
+};
+
+window.saveEditProfile = async function() {
+  const name = document.getElementById('editName').value.trim();
+  const age = document.getElementById('editAge').value.trim();
+  const bio = document.getElementById('editBio').value.trim();
+  if (!name) { toast('Nama tidak boleh kosong'); return; }
+  const updated = { ...currentProfile, name, age: parseInt(age)||currentProfile.age, bio, gender: editGender||currentProfile.gender };
+  if (editPhotoBase64) updated.photo = editPhotoBase64;
+  try {
+    await update(ref(db, 'users/' + currentUser.uid), updated);
+    currentProfile = updated;
+    localStorage.setItem('chatme_profile', JSON.stringify(updated));
+    updateProfileUI();
+    setOnlineStatus();
+    closeModal('modal-editprofil');
+    toast('✅ Profil berhasil diperbarui!');
+  } catch(e) {
+    toast('❌ Gagal: ' + e.message);
+  }
+};
+
+// ===== UPGRADE PRO =====
+window.saweriaClicked = function() {
+  saweriaWasClicked = true;
+  setTimeout(() => {
+    document.getElementById('upgradeSubmitBtn').disabled = false;
+  }, 1000);
+};
+
+window.submitUpgrade = async function() {
+  if (!saweriaWasClicked) { toast('Klik link Saweria dulu ya! ☕'); return; }
+  const email = document.getElementById('upgradeEmail').value.trim();
+  if (!email) { toast('Masukkan email dulu!'); return; }
+  const btn = document.getElementById('upgradeSubmitBtn');
+  btn.disabled = true; btn.textContent = 'Memverifikasi...';
+  toast('✅ Terima kasih! Tunggu konfirmasi approve dalam 1 menit 🎉');
+  closeModal('modal-upgrade');
+  // Auto upgrade setelah 1 menit
+  setTimeout(async () => {
+    try {
+      currentProfile.isPro = true;
+      await update(ref(db, 'users/' + currentUser.uid), { isPro: true });
+      localStorage.setItem('chatme_profile', JSON.stringify(currentProfile));
+      updateProfileUI();
+      setOnlineStatus();
+      toast('🌟 Selamat! Kamu sekarang Pro!');
+    } catch(e) {}
+  }, 60000);
+  btn.textContent = 'Kirim & Verifikasi';
+};
+
+// ===== LAPORAN =====
+window.submitLaporan = async function() {
+  const type = document.getElementById('laporType').value;
+  const text = document.getElementById('laporText').value.trim();
+  if (!type || !text) { toast('Lengkapi laporan dulu'); return; }
+  try {
+    await push(ref(db, 'reports'), {
+      uid: currentUser.uid,
+      name: currentProfile.name,
+      type, text,
+      timestamp: Date.now()
+    });
+    document.getElementById('laporType').value = '';
+    document.getElementById('laporText').value = '';
+    closeModal('modal-laporan');
+    toast('✅ Laporan terkirim!');
+  } catch(e) {
+    toast('❌ Gagal mengirim laporan');
+  }
+};
+
+// ===== AKUN =====
+window.logoutUser = async function() {
+  // Set offline
+  if (currentUser) {
+    await set(ref(db, 'presence/' + currentUser.uid + '/online'), false);
+  }
+  await signOut(auth);
+  localStorage.removeItem('chatme_profile');
+  showPage('page-login');
+  closeModal('modal-akun');
+};
+
+window.confirmDeleteAccount = async function() {
+  const ok = confirm('Yakin mau hapus akun? Semua data akan hilang permanen!');
+  if (!ok) return;
+  try {
+    await set(ref(db, 'presence/' + currentUser.uid), null);
+    await remove(ref(db, 'users/' + currentUser.uid));
+    await deleteUser(currentUser);
+    localStorage.removeItem('chatme_profile');
+    showPage('page-login');
+    closeModal('modal-akun');
+    toast('Akun berhasil dihapus');
+  } catch(e) {
+    toast('❌ Gagal hapus akun: ' + e.message);
+  }
+};
+
+window.logoutUser = logoutUser;
+window.confirmDeleteAccount = confirmDeleteAccount;
+
+// ===== HELPERS =====
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escAttr(str) {
+  return String(str).replace(/'/g,"&#39;").replace(/"/g,'&quot;');
+}
+
+// Init loading hide if no auth check in 4s
+setTimeout(() => {
+  const ls = document.getElementById('loading-screen');
+  if (ls.style.display !== 'none') {
+    ls.style.display = 'none';
+    showPage('page-login');
+  }
+}, 4000);
+
+</script>
+</body>
+</html>
